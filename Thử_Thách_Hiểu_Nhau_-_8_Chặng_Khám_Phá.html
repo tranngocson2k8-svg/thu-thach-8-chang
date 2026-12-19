@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thử Thách Hiểu Nhau: 8 Chặng Khám Phá</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Quicksand & Be Vietnam Pro cho nét mềm mại, dễ thương và rõ tiếng Việt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Quicksand', 'Be Vietnam Pro', 'sans-serif'],
+            sans: ['Be Vietnam Pro', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FFF9F5',
+            blush: '#FFE4EC',
+            lavender: '#EFE7FF',
+            rosepop: '#F45B84',
+            plum: '#4A2C4A',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Nền gradient pastel mềm mại */
+    body {
+      background: radial-gradient(circle at 12% 18%, #ffe4ec 0%, transparent 45%),
+                  radial-gradient(circle at 88% 12%, #e9dcff 0%, transparent 45%),
+                  radial-gradient(circle at 80% 85%, #ffe9dd 0%, transparent 42%),
+                  #fff9f5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Hiệu ứng nổi bồng bềnh cho các icon trang trí */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(4deg); }
+    }
+    .animate-float {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    /* Hiệu ứng chuyển màn / chuyển câu mượt mà */
+    @keyframes slideFadeIn {
+      0% { opacity: 0; transform: translateY(16px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-enter {
+      animation: slideFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Hiệu ứng rung nhẹ khi chọn sai */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    /* Hiệu ứng nảy nhẹ khi chọn đúng */
+    @keyframes popCorrect {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop {
+      animation: popCorrect 0.35s ease-out;
+    }
+
+    /* Hiệu ứng kính mờ tinh tế */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 20px 50px rgba(155, 102, 148, 0.14), 0 2px 10px rgba(244, 91, 132, 0.06);
+    }
+
+    /* Canvas pháo giấy phủ toàn màn hình */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Nút gradient chính */
+    .btn-primary {
+      background: linear-gradient(135deg, #ff6b9d 0%, #c084fc 100%);
+      box-shadow: 0 10px 24px rgba(244, 91, 132, 0.32);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(244, 91, 132, 0.38);
+      filter: brightness(1.03);
+    }
+    .btn-primary:active {
+      transform: translateY(0px) scale(0.98);
+    }
+
+    /* Thanh tiến trình */
+    .progress-fill {
+      background: linear-gradient(90deg, #ff7eb3 0%, #c084fc 100%);
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Tối ưu thẻ chọn */
+    .option-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #f472b6;
+      box-shadow: 0 10px 22px rgba(244, 114, 182, 0.16);
+    }
+  </style>
+</head>
+<body class="text-plum font-sans antialiased flex items-center justify-center p-4 sm:p-6">
+  <!-- Canvas hiệu ứng pháo giấy khi hoàn thành -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Họa tiết nền nổi nhẹ -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <div class="absolute top-6 left-6 text-3xl sm:text-4xl opacity-45 animate-float">💖</div>
+    <div class="absolute top-16 right-8 text-2xl sm:text-3xl opacity-45 animate-float" style="animation-delay: 1s;">✨</div>
+    <div class="absolute bottom-10 left-8 text-3xl sm:text-4xl opacity-40 animate-float" style="animation-delay: 1.8s;">🌸</div>
+    <div class="absolute bottom-12 right-10 text-3xl sm:text-4xl opacity-40 animate-float" style="animation-delay: 0.6s;">💜</div>
+  </div>
+
+  <!-- Khung nội dung chính -->
+  <main class="relative z-10 w-full max-w-2xl">
+    <!-- MÀN HÌNH CHÀO MỪNG -->
+    <section id="welcome-screen" class="glass-card rounded-3xl p-6 sm:p-10 text-center border border-white/80 animate-enter">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-100/90 text-pink-600 text-xs sm:text-sm font-semibold mb-5">
+        <span>💌</span> Dành riêng cho Gia Hân
+      </div>
+
+      <h1 class="font-display text-3xl sm:text-4xl font-bold text-plum leading-tight mb-4">
+        Thử Thách Hiểu Nhau:<br />
+        <span class="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
+          8 Chặng Khám Phá
+        </span>
+      </h1>
+
+      <p class="text-plum/80 text-sm sm:text-base leading-relaxed max-w-md mx-auto mb-7">
+        Gia Hân đã sẵn sàng chưa? Anh có chuẩn bị <strong>8 câu hỏi bí mật</strong> về những điều anh thích nhất. Vượt qua hết 8 chặng để xem em hiểu anh tới đâu nha! 🥰
+      </p>
+
+      <!-- Tóm tắt mini 3 điểm -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-3 max-w-md mx-auto mb-8">
+        <div class="bg-pink-50/90 rounded-2xl p-3 border border-pink-100">
+          <div class="text-xl mb-1">🎯</div>
+          <div class="text-xs font-semibold text-pink-700">8 chặng</div>
+        </div>
+        <div class="bg-purple-50/90 rounded-2xl p-3 border border-purple-100">
+          <div class="text-xl mb-1">💡</div>
+          <div class="text-xs font-semibold text-purple-700">Có gợi ý</div>
+        </div>
+        <div class="bg-amber-50/90 rounded-2xl p-3 border border-amber-100">
+          <div class="text-xl mb-1">🏆</div>
+          <div class="text-xs font-semibold text-amber-700">Chấm điểm</div>
+        </div>
+      </div>
+
+      <button id="start-btn" type="button" class="btn-primary text-white font-display font-bold text-base sm:text-lg px-9 py-3.5 rounded-full inline-flex items-center gap-2 cursor-pointer">
+        <span>Bắt đầu chơi</span>
+        <span>➜</span>
+      </button>
+    </section>
+
+    <!-- MÀN HÌNH CHƠI GAME -->
+    <section id="quiz-screen" class="hidden glass-card rounded-3xl p-5 sm:p-8 border border-white/80">
+      <!-- Header tiến trình -->
+      <div class="mb-6">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-semibold mb-2">
+          <span id="stage-label" class="text-pink-600 bg-pink-100/80 px-3 py-1 rounded-full">Chặng 1 / 8</span>
+          <span id="score-label" class="text-purple-600 bg-purple-100/80 px-3 py-1 rounded-full">Đúng lần đầu: 0</span>
+        </div>
+        <div class="w-full h-2.5 bg-pink-100 rounded-full overflow-hidden">
+          <div id="progress-bar" class="progress-fill h-full rounded-full" style="width: 12.5%;"></div>
+        </div>
+      </div>
+
+      <!-- Nội dung câu hỏi (được render động để có animation mỗi chặng) -->
+      <div id="question-container"></div>
+
+      <!-- Khu vực phản hồi & điều hướng -->
+      <div class="mt-6 flex flex-col gap-3">
+        <!-- Hộp thông báo Đúng / Sai -->
+        <div id="feedback-box" class="hidden rounded-2xl px-4 py-3 text-sm sm:text-base font-medium flex items-start gap-2.5"></div>
+
+        <!-- Hàng nút Gợi ý & Chặng tiếp theo -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <button id="hint-btn" type="button" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-purple-600 bg-purple-50 hover:bg-purple-100 border border-purple-200/80 px-4 py-2.5 rounded-full transition cursor-pointer">
+            <span>💡</span>
+            <span id="hint-btn-text">Xem gợi ý</span>
+          </button>
+
+          <button id="next-btn" type="button" class="hidden btn-primary text-white font-display font-bold text-sm sm:text-base px-6 py-2.5 rounded-full items-center gap-2 cursor-pointer ml-auto">
+            <span id="next-btn-text">Chặng tiếp theo</span>
+            <span>➜</span>
+          </button>
+        </div>
+
+        <!-- Nội dung gợi ý (ẩn mặc định) -->
+        <div id="hint-box" class="hidden rounded-2xl bg-amber-50/90 border border-amber-200/80 px-4 py-3 text-xs sm:text-sm text-amber-900 leading-relaxed"></div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH KẾT THÚC -->
+    <section id="result-screen" class="hidden glass-card rounded-3xl p-6 sm:p-10 text-center border border-white/80">
+      <div class="text-5xl sm:text-6xl mb-3">🎉</div>
+      <div class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-pink-100 text-pink-600 text-xs sm:text-sm font-semibold mb-3">
+        Hoàn thành 8/8 chặng!
+      </div>
+
+      <h2 id="result-title" class="font-display text-2xl sm:text-3xl font-bold text-plum mb-2">
+        Danh hiệu của Gia Hân
+      </h2>
+      <p id="result-badge" class="inline-block font-display text-lg sm:text-xl font-bold bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent mb-5">
+        —
+      </p>
+
+      <!-- Bảng điểm tổng kết -->
+      <div class="grid grid-cols-2 gap-3 max-w-sm mx-auto mb-6">
+        <div class="bg-pink-50 rounded-2xl p-4 border border-pink-100">
+          <div class="text-xs text-pink-700 font-semibold mb-1">Đúng ngay lần đầu</div>
+          <div id="final-first-try" class="font-display text-3xl font-bold text-pink-600">0/8</div>
+        </div>
+        <div class="bg-purple-50 rounded-2xl p-4 border border-purple-100">
+          <div class="text-xs text-purple-700 font-semibold mb-1">Số lần chọn nhầm</div>
+          <div id="final-mistakes" class="font-display text-3xl font-bold text-purple-600">0</div>
+        </div>
+      </div>
+
+      <p id="result-message" class="text-plum/80 text-sm sm:text-base leading-relaxed max-w-md mx-auto mb-8"></p>
+
+      <button id="restart-btn" type="button" class="btn-primary text-white font-display font-bold text-base sm:text-lg px-8 py-3.5 rounded-full inline-flex items-center gap-2 cursor-pointer">
+        <span>🔄</span>
+        <span>Chơi lại</span>
+      </button>
+    </section>
+
+    <footer class="text-center text-xs text-plum/45 mt-4 font-medium">
+      Làm riêng tặng Gia Hân 💕
+    </footer>
+  </main>
+
+  <script>
+    /**
+     * Hàm tạo SVG minh họa siêu mô tô dự phòng (fallback) nếu ảnh thật không tải được.
+     * Đảm bảo giao diện Chặng 3 luôn sắc nét, đúng màu đặc trưng từng hãng ngay cả khi offline.
+     */
+    function createBikeSvgFallback(name, primary, secondary, accent) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${secondary}" />
+              <stop offset="100%" stop-color="#1e1b2e" />
+            </linearGradient>
+          </defs>
+          <rect width="400" height="220" fill="url(#bg)"/>
+          <circle cx="340" cy="40" r="90" fill="${primary}" fill-opacity="0.18"/>
+          <path d="M0 185 Q200 168 400 185 L400 220 L0 220 Z" fill="#0f0d1a" fill-opacity="0.45"/>
+          <!-- Bánh sau -->
+          <circle cx="115" cy="152" r="36" fill="none" stroke="#111827" stroke-width="14"/>
+          <circle cx="115" cy="152" r="24" fill="none" stroke="${primary}" stroke-width="4"/>
+          <circle cx="115" cy="152" r="8" fill="#e5e7eb"/>
+          <!-- Bánh trước -->
+          <circle cx="290" cy="152" r="36" fill="none" stroke="#111827" stroke-width="14"/>
+          <circle cx="290" cy="152" r="24" fill="none" stroke="${primary}" stroke-width="4"/>
+          <circle cx="290" cy="152" r="8" fill="#e5e7eb"/>
+          <!-- Khung & thân xe sportbike -->
+          <path d="M105 148 L155 112 L215 110 L268 100 L292 152 L255 140 L205 144 L145 148 Z" fill="${primary}"/>
+          <path d="M150 112 L195 104 L218 112 L190 124 Z" fill="#111827"/>
+          <path d="M235 98 L268 82 L276 96 L250 106 Z" fill="${accent}"/>
+          <path d="M88 108 L145 102 L152 114 L105 118 Z" fill="${primary}"/>
+          <line x1="258" y1="98" x2="290" y2="152" stroke="#d1d5db" stroke-width="6" stroke-linecap="round"/>
+          <!-- Ống xả -->
+          <path d="M125 146 L168 136 L172 144 L128 154 Z" fill="#9ca3af"/>
+          <text x="200" y="34" font-family="sans-serif" font-size="14" font-weight="700" fill="rgba(255,255,255,0.88)" text-anchor="middle" letter-spacing="1.2">${name.toUpperCase()}</text>
+        </svg>
+      `;
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    /**
+     * Dữ liệu chính xác 8 chặng theo yêu cầu
+     */
+    const QUESTIONS = [
+      {
+        stage: 1,
+        category: 'Anime / Manga',
+        icon: '🌀',
+        question: 'Nhân vật anime/manga nào anh thích nhất?',
+        hint: "Một người luôn mang cảm giác 'vô địch' và rất nổi tiếng với đôi mắt đặc biệt.",
+        reaction: 'Đỉnh quá! Đúng là chú thuật sư mạnh nhất trong lòng anh rồi 😎💙',
+        options: [
+          { label: 'Ryomen Sukuna', isCorrect: false },
+          { label: 'Gojo Satoru', isCorrect: true },
+          { label: 'Yuji Itadori', isCorrect: false },
+          { label: 'Yuta Okkotsu', isCorrect: false },
+        ],
+      },
+      {
+        stage: 2,
+        category: 'Game',
+        icon: '🎮',
+        question: 'Tựa game nào anh rất thích chơi?',
+        hint: 'Game sinh tồn bắn súng trên điện thoại, mỗi trận diễn ra khá nhanh.',
+        reaction: 'Chính xác! Booyah cùng anh một ván không em ơi 🔥🎯',
+        options: [
+          { label: 'Liên Quân Mobile', isCorrect: false },
+          { label: 'PUBG Mobile', isCorrect: false },
+          { label: 'Free Fire', isCorrect: true },
+          { label: 'Valorant', isCorrect: false },
+        ],
+      },
+      {
+        stage: 3,
+        category: 'Siêu mô tô',
+        icon: '🏍️',
+        type: 'image-grid',
+        question: 'Mẫu siêu mô tô (superbike) yêu thích nhất của anh là chiếc nào?',
+        hint: 'Mang đậm chất Ý, sắc đỏ rực rỡ là dấu ấn không lẫn vào đâu được.',
+        reaction: 'Quá chuẩn luôn! Sắc đỏ của Ducati Panigale V4 đúng là chân ái ❤️🏍️',
+        options: [
+          {
+            label: 'Ducati Panigale V4',
+            isCorrect: true,
+            image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Ducati_Panigale_V4_R.jpg/640px-Ducati_Panigale_V4_R.jpg',
+            fallback: createBikeSvgFallback('Ducati Panigale V4', '#e11d48', '#4c0519', '#fecdd3'),
+          },
+          {
+            label: 'BMW S1000RR',
+            isCorrect: false,
+            image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/BMW_S1000RR_2019.jpg/640px-BMW_S1000RR_2019.jpg',
+            fallback: createBikeSvgFallback('BMW S1000RR', '#2563eb', '#1e293b', '#f8fafc'),
+          },
+          {
+            label: 'Kawasaki Ninja H2R',
+            isCorrect: false,
+            image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Kawasaki_Ninja_H2R.jpg/640px-Kawasaki_Ninja_H2R.jpg',
+            fallback: createBikeSvgFallback('Kawasaki Ninja H2R', '#22c55e', '#052e16', '#86efac'),
+          },
+          {
+            label: 'Yamaha YZF-R1',
+            isCorrect: false,
+            image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Yamaha_YZF-R1_2015.jpg/640px-Yamaha_YZF-R1_2015.jpg',
+            fallback: createBikeSvgFallback('Yamaha YZF-R1', '#1d4ed8', '#172554', '#93c5fd'),
+          },
+        ],
+      },
+      {
+        stage: 4,
+        category: 'Âm nhạc • BIGBANG',
+        icon: '🎵',
+        question: 'Trong nhóm BIGBANG, thành viên nào anh yêu thích nhất?',
+        hint: "Trưởng nhóm có gu thời trang độc đáo và là 'linh hồn' đứng sau nhiều bản hit.",
+        reaction: 'Yay! Đúng là anh Long (G-Dragon) bất diệt của anh rồi 👑✨',
+        options: [
+          { label: 'Daesung', isCorrect: false },
+          { label: 'G-Dragon', isCorrect: true },
+          { label: 'Taeyang', isCorrect: false },
+          { label: 'T.O.P', isCorrect: false },
+        ],
+      },
+      {
+        stage: 5,
+        category: 'Đồ công nghệ',
+        icon: '🎧',
+        question: 'Món đồ công nghệ nào anh thích nhất?',
+        hint: 'Nhỏ gọn, không dây rườm rà, luôn đồng hành mỗi khi nghe nhạc hay ra ngoài.',
+        reaction: 'Đúng rồi! Đeo tai nghe Bluetooth bật playlist tủ là chill hết nấc 🎶',
+        options: [
+          { label: 'Bàn phím cơ', isCorrect: false },
+          { label: 'Chuột không dây', isCorrect: false },
+          { label: 'Tai nghe Bluetooth', isCorrect: true },
+          { label: 'Đồng hồ thông minh', isCorrect: false },
+        ],
+      },
+      {
+        stage: 6,
+        category: 'Ăn uống',
+        icon: '🥢',
+        question: "Món ăn 'chân ái' anh thích nhất là gì?",
+        hint: 'Thanh mát, nhẹ bụng, chấm cùng nước chấm đậm đà là hết sẩy.',
+        reaction: 'Chuẩn không cần chỉnh! Bữa nào rủ em đi ăn gỏi cuốn nha 😋💚',
+        options: [
+          { label: 'Mì tươi trộn khô', isCorrect: false },
+          { label: 'Gỏi cuốn', isCorrect: true },
+          { label: 'Bún bò', isCorrect: false },
+          { label: 'Bánh ướt', isCorrect: false },
+        ],
+      },
+      {
+        stage: 7,
+        category: 'Thói quen thư giãn',
+        icon: '🚶',
+        question: 'Khi rảnh rỗi, hoạt động nào anh thích nhất?',
+        hint: 'Không cần dụng cụ hay sân bãi, cứ chậm rãi tận hưởng không khí xung quanh thôi.',
+        reaction: 'Đúng rùi! Đi bộ chậm rãi vừa mát vừa nói chuyện với em thì còn gì bằng 🌿💕',
+        options: [
+          { label: 'Đạp xe', isCorrect: false },
+          { label: 'Chạy bộ', isCorrect: false },
+          { label: 'Đá banh', isCorrect: false },
+          { label: 'Đi bộ', isCorrect: true },
+        ],
+      },
+      {
+        stage: 8,
+        category: 'Marvel • Trùm cuối',
+        icon: '🕷️',
+        question: 'Nhân vật Marvel yêu thích nhất của anh là ai?',
+        hint: "Gần gũi, hài hước và rất quen thuộc với câu nói 'sức mạnh càng lớn, trách nhiệm càng cao'.",
+        reaction: 'Xuất sắc! Vượt qua trùm cuối Spider-Man rồi, em hiểu anh siêu đỉnh luôn 🕸️❤️',
+        options: [
+          { label: 'Iron Man', isCorrect: false },
+          { label: 'Captain America', isCorrect: false },
+          { label: 'Thor', isCorrect: false },
+          { label: 'Spider-Man', isCorrect: true },
+        ],
+      },
+    ];
+
+    // Trạng thái game
+    let currentIndex = 0;
+    let firstTryCorrect = 0;
+    let totalMistakes = 0;
+    let hasWrongAttemptThisStage = false;
+    let stageSolved = false;
+
+    // Tham chiếu DOM
+    const welcomeScreen = document.getElementById('welcome-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const questionContainer = document.getElementById('question-container');
+    const stageLabel = document.getElementById('stage-label');
+    const scoreLabel = document.getElementById('score-label');
+    const progressBar = document.getElementById('progress-bar');
+    const feedbackBox = document.getElementById('feedback-box');
+    const hintBtn = document.getElementById('hint-btn');
+    const hintBtnText = document.getElementById('hint-btn-text');
+    const hintBox = document.getElementById('hint-box');
+    const nextBtn = document.getElementById('next-btn');
+    const nextBtnText = document.getElementById('next-btn-text');
+
+    /**
+     * Bắt đầu lại trò chơi từ đầu
+     */
+    function startGame() {
+      currentIndex = 0;
+      firstTryCorrect = 0;
+      totalMistakes = 0;
+      stopConfetti();
+
+      welcomeScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      quizScreen.classList.remove('hidden');
+      quizScreen.classList.add('animate-enter');
+
+      renderQuestion();
+    }
+
+    /**
+     * Render câu hỏi hiện tại
+     */
+    function renderQuestion() {
+      const q = QUESTIONS[currentIndex];
+      hasWrongAttemptThisStage = false;
+      stageSolved = false;
+
+      // Cập nhật header & thanh tiến trình
+      stageLabel.textContent = `Chặng ${q.stage} / ${QUESTIONS.length}`;
+      scoreLabel.textContent = `Đúng lần đầu: ${firstTryCorrect}`;
+      progressBar.style.width = `${(q.stage / QUESTIONS.length) * 100}%`;
+
+      // Reset hộp gợi ý, thông báo & nút tiếp theo
+      hintBox.classList.add('hidden');
+      hintBox.textContent = q.hint;
+      hintBtnText.textContent = 'Xem gợi ý';
+      feedbackBox.classList.add('hidden');
+      nextBtn.classList.add('hidden');
+      nextBtn.classList.remove('inline-flex');
+      nextBtnText.textContent = currentIndex === QUESTIONS.length - 1 ? 'Xem kết quả' : 'Chặng tiếp theo';
+
+      // Xây dựng HTML câu hỏi
+      const isImageGrid = q.type === 'image-grid';
+      const gridClass = isImageGrid
+        ? 'grid grid-cols-2 gap-3 sm:gap-4'
+        : 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+
+      const optionsHtml = q.options
+        .map((opt, idx) => {
+          if (isImageGrid) {
+            return `
+              <button
+                type="button"
+                data-idx="${idx}"
+                class="option-card group relative bg-white border-2 border-pink-100 rounded-2xl overflow-hidden text-left cursor-pointer shadow-sm"
+              >
+                <div class="w-full aspect-[16/10] bg-slate-900 overflow-hidden">
+                  <img
+                    src="${opt.image}"
+                    alt="${opt.label}"
+                    loading="lazy"
+                    data-fallback="${opt.fallback}"
+                    onerror="this.onerror=null;this.src=this.dataset.fallback;"
+                    class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                </div>
+                <div class="p-2.5 sm:p-3 flex items-center justify-between gap-2">
+                  <span class="font-display font-bold text-xs sm:text-sm text-plum leading-snug">${opt.label}</span>
+                  <span class="option-status text-base shrink-0"></span>
+                </div>
+              </button>
+            `;
+          }
+
+          return `
+            <button
+              type="button"
+              data-idx="${idx}"
+              class="option-card bg-white border-2 border-pink-100 rounded-2xl px-4 py-3.5 sm:py-4 text-left flex items-center justify-between gap-3 cursor-pointer shadow-sm"
+            >
+              <span class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-full bg-pink-50 text-pink-500 font-display font-bold text-xs flex items-center justify-center shrink-0">
+                  ${String.fromCharCode(65 + idx)}
+                </span>
+                <span class="font-semibold text-sm sm:text-base text-plum">${opt.label}</span>
+              </span>
+              <span class="option-status text-lg shrink-0"></span>
+            </button>
+          `;
+        })
+        .join('');
+
+      questionContainer.innerHTML = `
+        <div class="animate-enter">
+          <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-600 bg-purple-50 px-3 py-1 rounded-full mb-3">
+            <span>${q.icon}</span>
+            <span>${q.category}</span>
+          </div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-plum leading-snug mb-5">
+            ${q.question}
+          </h2>
+          <div class="${gridClass}" id="options-grid">
+            ${optionsHtml}
+          </div>
+        </div>
+      `;
+
+      // Gắn sự kiện click cho các lựa chọn
+      const buttons = questionContainer.querySelectorAll('.option-card');
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => handleSelectOption(btn, q));
+      });
+    }
+
+    /**
+     * Xử lý khi Gia Hân chọn 1 đáp án
+     */
+    function handleSelectOption(btn, question) {
+      if (stageSolved) return;
+
+      const idx = Number(btn.dataset.idx);
+      const selected = question.options[idx];
+      const statusSpan = btn.querySelector('.option-status');
+
+      if (selected.isCorrect) {
+        stageSolved = true;
+
+        if (!hasWrongAttemptThisStage) {
+          firstTryCorrect += 1;
+          scoreLabel.textContent = `Đúng lần đầu: ${firstTryCorrect}`;
+        }
+
+        // Làm nổi bật đáp án đúng
+        btn.classList.remove('border-pink-100', 'border-rose-300', 'bg-rose-50');
+        btn.classList.add('border-emerald-400', 'bg-emerald-50', 'animate-pop');
+        statusSpan.textContent = '✅';
+
+        // Khóa tất cả nút khác
+        questionContainer.querySelectorAll('.option-card').forEach((otherBtn) => {
+          otherBtn.disabled = true;
+          if (otherBtn !== btn) {
+            otherBtn.classList.add('opacity-55');
+          }
+        });
+
+        // Hiện phản hồi ngọt ngào
+        feedbackBox.className = 'rounded-2xl px-4 py-3 text-sm sm:text-base font-medium flex items-start gap-2.5 bg-emerald-50 border border-emerald-200 text-emerald-800 animate-enter';
+        feedbackBox.innerHTML = `<span class="text-lg leading-none mt-0.5">🥰</span><span>${question.reaction}</span>`;
+
+        // Hiện nút Chặng tiếp theo
+        nextBtn.classList.remove('hidden');
+        nextBtn.classList.add('inline-flex');
+      } else {
+        // Chọn sai -> rung nhẹ nút & đếm số lần sai
+        hasWrongAttemptThisStage = true;
+        totalMistakes += 1;
+
+        btn.classList.remove('animate-shake');
+        void btn.offsetWidth; // trigger reflow để có thể rung lại
+        btn.classList.add('border-rose-300', 'bg-rose-50', 'animate-shake');
+        statusSpan.textContent = '❌';
+
+        feedbackBox.className = 'rounded-2xl px-4 py-3 text-sm sm:text-base font-medium flex items-start gap-2.5 bg-rose-50 border border-rose-200 text-rose-700 animate-enter';
+        feedbackBox.innerHTML = `<span class="text-lg leading-none mt-0.5">🤭</span><span>Chưa đúng rồi, thử lại nhé!</span>`;
+      }
+    }
+
+    /**
+     * Hiện/ẩn gợi ý
+     */
+    hintBtn.addEventListener('click', () => {
+      const isHidden = hintBox.classList.contains('hidden');
+      if (isHidden) {
+        hintBox.classList.remove('hidden');
+        hintBox.classList.add('animate-enter');
+        hintBtnText.textContent = 'Ẩn gợi ý';
+      } else {
+        hintBox.classList.add('hidden');
+        hintBtnText.textContent = 'Xem gợi ý';
+      }
+    });
+
+    /**
+     * Chuyển chặng hoặc mở màn hình kết thúc
+     */
+    nextBtn.addEventListener('click', () => {
+      if (currentIndex < QUESTIONS.length - 1) {
+        currentIndex += 1;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+
+    /**
+     * Hiển thị màn hình kết thúc + danh hiệu dễ thương + pháo giấy
+     */
+    function showResults() {
+      quizScreen.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+      resultScreen.classList.add('animate-enter');
+
+      document.getElementById('final-first-try').textContent = `${firstTryCorrect}/${QUESTIONS.length}`;
+      document.getElementById('final-mistakes').textContent = `${totalMistakes}`;
+
+      let badge = '';
+      let message = '';
+
+      if (firstTryCorrect === 8) {
+        badge = '👑 Tri Kỷ Tuyệt Đối';
+        message = 'Trời ơi 8/8 ngay lần đầu luôn! Gia Hân đúng là "đọc vị" anh không trượt phát nào. Phần thưởng hôm nay là một cái ôm siêu chặt nha! 💖';
+      } else if (firstTryCorrect >= 6) {
+        badge = '💖 Người Yêu Siêu Tinh Ý';
+        message = 'Quá giỏi luôn á! Gần như mọi sở thích của anh đều nằm gọn trong lòng bàn tay của em rồi. Yêu Gia Hân nhiều lắm nha! 🌸';
+      } else if (firstTryCorrect >= 4) {
+        badge = '🌸 Học Viên Hiểu Nhau Triển Vọng';
+        message = 'Cũng rất đáng khen nè! Dù có vài câu hơi lắt léo một xíu nhưng em vẫn vượt qua hết 8 chặng. Lần sau đi chơi anh kể thêm cho nghe nha! 🥰';
+      } else {
+        badge = '✨ Thám Tử Đáng Yêu Đang Tập Sự';
+        message = 'Không sao hết trơn, quan trọng là em đã chơi hết 8 chặng thật vui! Cứ coi như đây là cơ hội để tụi mình hiểu nhau thêm nhiều nữa nha 💕';
+      }
+
+      document.getElementById('result-badge').textContent = badge;
+      document.getElementById('result-message').textContent = message;
+
+      startConfetti();
+    }
+
+    // --- HIỆU ỨNG PHÁO GIẤY (CONFETTI) THUẦN JS/CANVAS ---
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiAnimId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function startConfetti() {
+      stopConfetti();
+      const colors = ['#ff6b9d', '#c084fc', '#fbbf24', '#34d399', '#60a5fa', '#fb7185'];
+      confettiPieces = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        w: 7 + Math.random() * 6,
+        h: 10 + Math.random() * 8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speedY: 2.2 + Math.random() * 3.2,
+        speedX: -1.5 + Math.random() * 3,
+        rotation: Math.random() * 360,
+        rotationSpeed: -4 + Math.random() * 8,
+        opacity: 0.8 + Math.random() * 0.2,
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiPieces.forEach((p) => {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.globalAlpha = p.opacity;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.rotation += p.rotationSpeed;
+
+          if (p.y > canvas.height + 20) {
+            p.y = -20;
+            p.x = Math.random() * canvas.width;
+          }
+        });
+        confettiAnimId = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // Sự kiện nút Bắt đầu & Chơi lại
+    document.getElementById('start-btn').addEventListener('click', startGame);
+    document.getElementById('restart-btn').addEventListener('click', startGame);
+  </script>
+</body>
+</html>
